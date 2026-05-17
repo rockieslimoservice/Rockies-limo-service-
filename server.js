@@ -4,7 +4,9 @@ const cors = require('cors');
 require('dotenv').config();
 
 const app = express();
-app.use(cors());
+app.use(cors({
+  origin: ['https://rockieslimoservice.com', 'https://www.rockieslimoservice.com']
+}));
 app.use(express.json());
 
 app.post('/create-checkout-session', async (req, res) => {
