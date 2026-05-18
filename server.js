@@ -1,7 +1,6 @@
 const express = require('express');
 const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY);
 const cors = require('cors');
-require('dotenv').config();
 
 const app = express();
 app.use(cors());
@@ -10,29 +9,30 @@ app.use(express.json());
 app.post('/create-checkout-session', async (req, res) => {
   try {
     const { pickupLocation, dropoffLocation, passengers, date, amount } = req.body;
+    console.log('Received booking:', req.body);
 
     const session = await stripe.checkout.sessions.create({
       payment_method_types: ['card'],
-      line_items: [
-        {
-          price_data: {
-            currency: 'usd',
-            product_data: {
-              name: `Rocky Limo: ${pickupLocation} to ${dropoffLocation}`,
-              description: `${passengers} passenger(s) on ${date}`,
-            },
-            unit_amount: amount * 100,
+      line_items: [{
+        price_data: {
+          currency: 'cad',
+          product_data: {
+            name: `Rocky Limo: ${pickupLocation} to ${dropoffLocation}`,
+            description: `${passengers} passenger(s) on ${date}`,
           },
-          quantity: 1,
+          unit_amount: Math.round(amount * 100),
         },
-      ],
+        quantity: 1,
+      }],
       mode: 'payment',
-      success_url: `${process.env.DOMAIN}/success.html`,
-      cancel_url: `${process.env.DOMAIN}/cancel.html`,
+      success_url: 'https://rockieslimoservice.com',
+      cancel_url: 'https://rockieslimoservice.com',
     });
 
+    console.log('Session created:', session.id);
     res.json({ sessionId: session.id });
   } catch (error) {
+    console.error('Error:', error.message);
     res.status(500).json({ error: error.message });
   }
 });
